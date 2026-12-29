@@ -1,69 +1,94 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import Navbar from "./component/Navbar";
 import ViewCustomers from "./pages/customersView";
-import AddCustomers from "./pages/customerAdd";
 import Dashboard from "./pages/Dashboard";
-import CustomerDetails from "./pages/customerDetails";
-import PurchaseHistory from "./pages/purchaseHistory";
-import ProductList from "./pages/productsView.jsx";
-import AddProducts from "./pages/productsAdd";
+import ProductList from "./pages/productsView";
 import SalesTransaction from "./pages/ordersAdd";
 import ViewOrders from "./pages/ordersView";
-import Signup from "./pages/Signup";
-import Payreceipts from "./pages/payReceipts";
+import StaffSignIn from "./pages/StaffSignIn";
+import StaffList from "./pages/StaffList";
+import SessionProvider from "./session/SessionProvider";
+import { useSession } from "./session/context";
 
-function AppLayout() {
-  const location = useLocation();
-
-  // ❌ No Navbar on signup page
-  const hideNavbar = location.pathname === "/Signup";
+function StaffLayout() {
+  const { status } = useSession();
+  if (status === "signed-out") return <Navigate to="/login" replace />;
 
   return (
-    <div className="flex">
-      {/* Render Navbar only if not signup */}
-      {!hideNavbar && <Navbar />}
-
-      {/* Main content */}
-      <main className={`flex-1 ${!hideNavbar ? "ml-64 p-6" : ""}`}>
-        <Routes>
-          {/* Redirect anything unknown to Dashboard */}
-          <Route path="*" element={<Navigate to="/Dashboard" replace />} />
-
-          {/* Dashboard */}
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/Dashboard" element={<Dashboard />} />
-
-          {/* Customers */}
-          <Route path="/viewCustomers" element={<ViewCustomers />} />
-          <Route path="/addCustomers" element={<AddCustomers />} />
-          <Route path="/customerDetails/:accNo" element={<CustomerDetails />} />
-          <Route path="/purchaseHistory/:accNo" element={<PurchaseHistory />} />
-
-          {/* Products */}
-          <Route path="/viewProducts" element={<ProductList />} />
-          <Route path="/addProducts" element={<AddProducts />} />
-
-          {/* Orders */}
-          <Route path="/addOrders" element={<SalesTransaction />} />
-          <Route path="/viewOrders" element={<ViewOrders />} />
-
-          {/* Payment Receipts */}
-          <Route path="/PayReceipts" element={<Payreceipts />} />
-
-          {/* Signup (full page, no navbar) */}
-          <Route path="/Signup" element={<Signup />} />
-        </Routes>
+    <div className="min-h-screen md:flex">
+      <Navbar />
+      <main className="min-w-0 flex-1 p-4 md:p-6">
+        <Outlet />
       </main>
     </div>
   );
 }
 
-function App() {
+function AdminOnly() {
+  const { staff } = useSession();
+  if (staff.role !== "ADMIN") return <h1 className="text-2xl font-bold">Access denied</h1>;
+  return <Outlet />;
+}
+
+function Unavailable({ title }) {
   return (
-    <Router>
-      <AppLayout />
-    </Router>
+    <section>
+      <h1 className="mb-2 text-2xl font-bold">{title}</h1>
+      <p>This workflow is not available yet.</p>
+    </section>
   );
 }
 
-export default App;
+function AppRoutes() {
+  const { status, staff, retrySession } = useSession();
+
+  if (status === "loading") {
+    return <main className="p-6"><p role="status">Checking staff session…</p></main>;
+  }
+
+  if (status === "unavailable") {
+    return (
+      <main className="p-6">
+        <p role="alert">Could not check your staff session.</p>
+        <button className="mt-2 underline" onClick={retrySession}>Try again</button>
+      </main>
+    );
+  }
+
+  const home = staff?.role === "ADMIN" ? "/Dashboard" : "/addOrders";
+  const homeOrLogin = staff ? home : "/login";
+  return (
+    <Routes>
+      <Route path="/login" element={staff ? <Navigate to={home} replace /> : <StaffSignIn />} />
+      <Route path="/Signup" element={<Navigate to={homeOrLogin} replace />} />
+      <Route element={<StaffLayout />}>
+        <Route path="/addOrders" element={<SalesTransaction />} />
+        <Route path="/viewOrders" element={<ViewOrders />} />
+        <Route path="/orders/receipt/:receiptNo" element={<Unavailable title="Sales receipt" />} />
+        <Route path="/orders/pay/:receiptNo" element={<Unavailable title="Record payment" />} />
+        <Route element={<AdminOnly />}>
+          <Route path="/Dashboard" element={<Dashboard />} />
+          <Route path="/viewProducts" element={<ProductList />} />
+          <Route path="/viewCustomers" element={<ViewCustomers />} />
+          <Route path="/staff" element={<StaffList />} />
+          <Route path="/addProducts" element={<Unavailable title="Add product" />} />
+          <Route path="/addCustomers" element={<Unavailable title="Add customer" />} />
+          <Route path="/customerDetails/:accNo" element={<Unavailable title="Customer details" />} />
+          <Route path="/purchaseHistory/:accNo" element={<Unavailable title="Purchase history" />} />
+          <Route path="/PayReceipts" element={<Unavailable title="Payment receipts" />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to={homeOrLogin} replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <SessionProvider>
+        <AppRoutes />
+      </SessionProvider>
+    </BrowserRouter>
+  );
+}

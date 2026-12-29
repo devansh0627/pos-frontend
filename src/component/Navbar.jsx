@@ -1,145 +1,70 @@
-import React, { useState, useEffect } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
+import { useSession } from "../session/context";
 
-const Navbar = ({ pageName, description, isVisible }) => {
-  const location = useLocation();
-  const [openMenu, setOpenMenu] = useState(null);
+const staffLinks = [
+  { label: "Create Order", to: "/addOrders" },
+  { label: "View Orders", to: "/viewOrders" },
+];
 
-  const menuItems = [
-    { name: "Dashboard", path: "/" },
-    {
-      name: "Products",
-      subLinks: [
-        { name: "Add Product", path: "/addProducts" },
-        { name: "View Products", path: "/viewProducts" },
-      ],
-    },
-    {
-      name: "Customers",
-      subLinks: [
-        { name: "Add Customer", path: "/addCustomers" },
-        { name: "View Customers", path: "/viewCustomers" },
-      ],
-    },
-    {
-      name: "Orders",
-      subLinks: [
-        { name: "Add Order", path: "/addOrders" },
-        { name: "View Orders", path: "/viewOrders" },
-      ],
-    },
-    {
-      name: "Payment Receipts",
-      subLinks: [
-        { name: "Add Payment Receipt", path: "/PayReceipts" },
-        { name: "View Payment Receipts", path: "/pages/view" },
-      ],
-    },
-  ];
+const adminLinks = [
+  { label: "Dashboard", to: "/Dashboard" },
+  { label: "Products", to: "/viewProducts" },
+  { label: "Customers", to: "/viewCustomers" },
+  { label: "Staff", to: "/staff" },
+];
 
-  // ✅ useEffect ensures the correct parent stays open when navigating
-  useEffect(() => {
-    // Find which parent has the current path in its subLinks
-    const activeParent = menuItems.find((item) =>
-      item.subLinks?.some((sub) => location.pathname.startsWith(sub.path))
-    );
+export default function Navbar() {
+  const { staff, signOut } = useSession();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const links = staff.role === "ADMIN" ? [...adminLinks, ...staffLinks] : staffLinks;
 
-    if (activeParent) {
-      setOpenMenu(activeParent.name);
+  async function handleSignOut() {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await signOut();
+    } catch (error) {
+      setError(error.response?.status === 403
+        ? "The security token was rejected. Try signing out again."
+        : "Could not sign out. Check the connection and try again.");
+    } finally {
+      setPending(false);
     }
-  }, [location.pathname]); // ✅ runs every time URL changes
-
-  const handleMenuClick = (menuName) => {
-    setOpenMenu(openMenu === menuName ? null : menuName);
-  };
+  }
 
   return (
-    <>
-      {isVisible && (
-        <nav className="fixed top-0 left-0 h-screen w-64 bg-gray-800 text-white shadow-lg flex flex-col">
-          {/* Logo / Title */}
-          <div className="p-4 border-b border-gray-700">
-            <h1 className="text-lg font-bold">My App</h1>
-          </div>
-
-          {/* Navigation Links */}
-          <ul className="flex-1 p-4 space-y-2">
-            {menuItems.map((item) => {
-              const isParentActive = item.subLinks?.some(
-                (sub) => location.pathname === sub.path
-              );
-
-              const isOpen = openMenu === item.name;
-
-              return (
-                <li key={item.name}>
-                  {item.subLinks ? (
-                    <>
-                      {/* Parent Button */}
-                      <button
-                        onClick={() => handleMenuClick(item.name)}
-                        className={`w-full text-left block px-4 py-2 rounded font-semibold ${
-                          isOpen || isParentActive
-                            ? "bg-yellow-400 text-black"
-                            : "hover:bg-gray-700"
-                        }`}
-                      >
-                        {item.name}
-                      </button>
-
-                      {/* Show Submenu only if this menu is open */}
-                      {isOpen && (
-                        <ul className="ml-4 mt-1 space-y-1">
-                          {item.subLinks.map((sub) => (
-                            <li key={sub.name}>
-                              <NavLink
-                                to={sub.path}
-                                className={({ isActive }) =>
-                                  `block px-4 py-2 rounded text-sm ${
-                                    isActive
-                                      ? "bg-yellow-400 text-black font-semibold"
-                                      : "hover:bg-gray-700"
-                                  }`
-                                }
-                              >
-                                {sub.name}
-                              </NavLink>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </>
-                  ) : (
-                    <NavLink
-                      to={item.path}
-                      end
-                      className={({ isActive }) =>
-                        `block px-4 py-2 rounded ${
-                          isActive
-                            ? "bg-yellow-400 text-black font-semibold"
-                            : "hover:bg-gray-700"
-                        }`
-                      }
-                    >
-                      {item.name}
-                    </NavLink>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* Bottom Info */}
-          <div className="p-4 border-t border-gray-700 text-sm">
-            <p>
-              Page: <span className="text-yellow-400">{pageName}</span>
-            </p>
-            <p className="text-xs text-gray-400">{description}</p>
-          </div>
-        </nav>
-      )}
-    </>
+    <aside className="flex flex-col gap-4 bg-gray-800 p-4 text-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0">
+      <div>
+        <p className="font-bold">POS</p>
+        <p className="text-sm text-gray-300">{staff.name}</p>
+      </div>
+      <nav aria-label="Staff navigation" className="flex flex-wrap gap-2 md:flex md:flex-col">
+        {links.map(({ label, to }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `rounded px-3 py-2 ${isActive ? "bg-yellow-400 text-black" : "hover:bg-gray-700"}`
+            }
+          >
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="md:mt-auto">
+        {error && <p role="alert" className="mb-2 text-sm text-red-200">{error}</p>}
+        <button
+          type="button"
+          disabled={pending}
+          onClick={handleSignOut}
+          className="rounded border px-3 py-2 disabled:opacity-60"
+        >
+          {pending ? "Signing out…" : "Sign out"}
+        </button>
+      </div>
+    </aside>
   );
-};
-
-export default Navbar;
+}

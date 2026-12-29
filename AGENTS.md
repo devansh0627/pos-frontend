@@ -3,17 +3,15 @@
 ## Stack and structure
 
 - JavaScript/JSX SPA: React 19, React Router 7, Vite 7, Tailwind CSS 4, Axios, and Lucide icons. Use npm and the checked-in lockfile.
-- [main.jsx](./src/main.jsx) mounts React in Strict Mode. [App.jsx](./src/App.jsx) owns the `BrowserRouter`, route table, and layout. `/` and `/Dashboard` show the dashboard; unknown paths redirect to `/Dashboard`. `/Signup` has no sidebar.
-- [pages/](./src/pages) holds the dashboard, signup, customer list/add/details/history, product list/add, order entry/list, and receipt screens. Most POS pages render the shared [Navbar](./src/component/Navbar.jsx) with page metadata and `isVisible`; the app layout reserves sidebar space.
-- Follow the existing function-component, hook, and inline Tailwind utility patterns. State is page-local; there is no global store or query cache. Customer details and purchase history take their data from router navigation state, not from `:accNo` lookups. Direct entry without that state is not fully supported.
+- [main.jsx](./src/main.jsx) mounts React in Strict Mode. [App.jsx](./src/App.jsx) owns the router and protected layout. Staff sign in at `/login`; public signup is disabled. The shared [Navbar](./src/component/Navbar.jsx) reflects the current staff role. The server enforces the actual access policy.
+- Follow the existing function-component, hook, and Tailwind patterns. The session is shared through [SessionProvider](./src/session/SessionProvider.jsx); checkout draft state stays in its page.
 
 ## API and workflow boundaries
 
-- Axios calls are made directly; there is no shared API client. The product list calls `GET http://localhost:3000/api/product/getProducts`; signup calls `POST http://localhost:3000/api/signup` with `username`, `email`, and `password`.
-- [products.js](./src/utils/products.js) exports the shared product form defaults and an unwired `addProduct` helper that posts to `${VITE_SERVER_URL}/api/product/addProducts`. `VITE_SERVER_URL` does not configure the active calls above. Product form code is inconsistent about `name` versus `pname`; do not infer a backend schema from the local form.
-- Product edits/deletes are local, the standalone add-product form does not persist, and inline product add calls an undefined handler. Customer and order data are fixtures or local state; payment receipt printing does not record a payment.
-- Current order UI defaults to Cash and a 20% line discount, also offering Borrowed and 25%. Save requires a customer, cashier, and at least one line. Amounts are displayed in Philippine pesos. Order entry calculates a due date of one calendar month plus six days; purchase history uses one calendar month. These are observed UI behaviors, not confirmed backend policy. Receipt numbers are generated client-side and are not guaranteed unique.
-- Some navigation targets do not match the route table, including order save (`/orders` versus `/viewOrders`), customer details/history links with a `/customers` prefix, and receipt/payment links. Check both the route definition and its callers when changing a flow.
+- [client.js](./src/api/client.js) makes same-origin requests under `/backend`. Vite forwards those requests to Spring using `VITE_SERVER_URL` (see [README](./README.md)); production needs the same prefix rewrite.
+- Staff auth uses a server-issued cookie and the Spring auth endpoints. Fetch a fresh CSRF token for each explicit login/logout attempt. Never persist credentials, roles, or CSRF tokens in browser storage.
+- Cashiers have Create Order and View Orders. The active catalog, order history, and admin customer and staff lists use live read endpoints. A protected-list 401 invalidates frontend session state; a 403 is shown as access denied.
+- Create Order is a local catalog-backed draft, not a sale. Customer lookup, price/discount calculation, saving, receipt generation, payment recording, and admin writes are not available in Phase 1. Do not reuse unmounted prototype screens or helpers as evidence of a working API. Names, totals, receipt fields, and payment actions for future phases need their own backend contracts.
 
 ## Local checks
 

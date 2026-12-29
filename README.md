@@ -1,12 +1,26 @@
-# React + Vite
+# POS frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React and Vite staff interface for the POS backend.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node.js ^20.19.0 or >=22.12.0.
 
-## Expanding the ESLint configuration
+```sh
+npm ci
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The browser calls the same-origin `/backend` path. Vite strips that prefix and forwards requests to Spring Boot, defaulting to `http://localhost:8080`. To override it, copy `.env.example` to `.env` and set `VITE_SERVER_URL`. Do not put credentials in Vite environment variables.
+
+A production host must route `/backend/*` to Spring Boot (stripping the prefix) before applying SPA fallback. Preserve session cookies and do not cache auth responses. The Vite proxy is not part of the built SPA.
+
+## Checks
+
+Run `npm run lint` and `npm run build`. For local integration, start the Phase 1 backend against a test database and check `/backend/actuator/health` through Vite.
+
+## Phase 1 scope
+
+Use staff accounts provisioned on the backend; there is no public signup. The browser restores the server-issued session on refresh. Cashiers see Create Order and View Orders, while admins also see catalog, customer, and staff lists. Order visibility is decided by the backend.
+
+Create Order is draft-only. It cannot create sales, receipts, or settlements. The product, customer, and staff lists are read-only.

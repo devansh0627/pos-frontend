@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import Navbar from "../component/Navbar";
-import axios from "axios";
 import { initialState } from "../utils/products";
 
 
@@ -11,12 +10,14 @@ const AddProducts = () => {
 
   const handleAddProduct = () => {
     if (!newProduct.name || !newProduct.price || !newProduct.image) {
-      
+      setMessage({ text: "Provide a name, price, and image.", type: "error" });
+      return;
     }
 
     const newItem = { ...newProduct, id: Date.now() };
     setProducts([...products, newItem]);
     setNewProduct({ name: "", price: "", image: "" });
+    setMessage({ text: "", type: "" });
 
     
   };
