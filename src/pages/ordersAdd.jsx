@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useApiList } from "../api/useApiList";
 import ListFeedback from "../component/ListFeedback";
+import CustomerLookup from "../checkout/CustomerLookup";
 import { useSession } from "../session/context";
 
 export default function SalesTransaction() {
@@ -34,7 +35,9 @@ export default function SalesTransaction() {
     <section className="mx-auto max-w-5xl rounded-xl bg-white p-6 shadow">
       <h1 className="mb-2 text-2xl font-bold">Create Order</h1>
       <p>Cashier: {staff.name}</p>
-      <p className="mt-2 text-gray-600">Draft only. Customer lookup, final pricing, and saving are not available yet.</p>
+      <p className="mt-2 text-gray-600">Draft only. Final pricing and sale submission are not available yet.</p>
+
+      <CustomerLookup />
 
       <div className="my-6 rounded-lg bg-gray-100 p-4">
         <h2 className="mb-3 font-semibold">Add catalog item</h2>
