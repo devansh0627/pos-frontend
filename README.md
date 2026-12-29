@@ -19,8 +19,8 @@ A production host must route `/backend/*` to Spring Boot (stripping the prefix) 
 
 Run `npm run lint` and `npm run build`. For local integration, start the Phase 1 backend against a test database and check `/backend/actuator/health` through Vite.
 
-## Phase 1 scope
+## Current scope
 
 Use staff accounts provisioned on the backend; there is no public signup. The browser restores the server-issued session on refresh. Cashiers see Create Order and View Orders, while admins also see catalog, customer, and staff lists. Order visibility is decided by the backend.
 
-Create Order is draft-only. It cannot create sales, receipts, or settlements. The product, customer, and staff lists are read-only.
+Create Order supports customer name search and saving a missing phone number. The order itself remains draft-only: the app cannot create sales, receipts, or settlements. The admin product, customer, and staff lists are read-only.

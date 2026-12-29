@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/client";
+import { csrfHeaders } from "../api/csrf";
 import { SessionContext } from "./context";
 
 const authPath = "/api/v1/auth";
@@ -10,14 +11,6 @@ async function readStaff(signal) {
     throw new Error("Unexpected staff session response");
   }
   return data;
-}
-
-async function csrfHeaders() {
-  const { data } = await api.get(authPath + "/csrf");
-  if (!data?.headerName || !data?.token) {
-    throw new Error("Missing security token");
-  }
-  return { [data.headerName]: data.token };
 }
 
 export default function SessionProvider({ children }) {
