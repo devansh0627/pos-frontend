@@ -9,9 +9,9 @@
 ## API and workflow boundaries
 
 - [client.js](./src/api/client.js) makes same-origin requests under `/backend`. Vite forwards those requests to Spring using `VITE_SERVER_URL` (see [README](./README.md)); production needs the same prefix rewrite.
-- Staff auth uses a server-issued cookie and the Spring auth endpoints. Fetch a fresh CSRF token for each explicit login, logout, phone save, or cash sale attempt. Never persist credentials, roles, or CSRF tokens in browser storage.
+- Staff auth uses a server-issued cookie and the Spring auth endpoints. Fetch a fresh CSRF token for each explicit login, logout, phone save, promo update, or cash sale attempt. Never persist credentials, roles, or CSRF tokens in browser storage.
 - Cashiers have Create Order and View Orders. The active catalog, order history, and admin customer and staff lists use live read endpoints. A protected-list 401 invalidates frontend session state; a 403 is shown as access denied.
-- Create Order uses the checkout customer and sale APIs. The backend owns pricing, stock, and saved receipts. See [DESIGN.md](./DESIGN.md) for cash confirmation, idempotent retry, and reprint behavior. Customer creation, phone editing, promotions, credit, and later payments are not available. Do not reuse unmounted prototypes as evidence of a working API.
+- Create Order uses the checkout customer and sale APIs. The backend owns pricing, stock, and saved receipts. See [DESIGN.md](./DESIGN.md) for cash confirmation, idempotent retry, and reprint behavior. Admins can configure product promos; printers use the saved receipt snapshot. Customer creation, phone editing, credit, and later payments are not available. Do not reuse unmounted prototypes as evidence of a working API.
 
 ## Local checks
 
