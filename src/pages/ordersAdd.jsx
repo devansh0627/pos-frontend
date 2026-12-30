@@ -3,7 +3,9 @@ import { useApiList } from "../api/useApiList";
 import ListFeedback from "../component/ListFeedback";
 import CustomerLookup from "../checkout/CustomerLookup";
 import { useSession } from "../session/context";
-import { previewTotal } from "../checkout/money";
+import { previewPricing } from "../checkout/money";
+import PricingBreakdown from "../checkout/PricingBreakdown";
+import RevisedCashQuote from "../checkout/RevisedCashQuote";
 import { useCashCheckout } from "../checkout/useCashCheckout";
 
 export default function SalesTransaction() {
@@ -13,6 +15,7 @@ export default function SalesTransaction() {
   const [quantity, setQuantity] = useState("1");
   const [lines, setLines] = useState([]);
   const [customer, setCustomer] = useState(null);
+  const [customerSelection, setCustomerSelection] = useState(0);
   const checkout = useCashCheckout(staff.id, catalog.retry);
   const selected = catalog.items.find((product) => String(product.id) === productId);
   const requested = Number(quantity);
@@ -20,13 +23,20 @@ export default function SalesTransaction() {
   const remaining = (selected?.quantity ?? 0) - (existingLine?.quantity ?? 0);
   const canAdd = selected && Number.isSafeInteger(requested) && requested > 0 && requested <= remaining;
 
-  const preview = previewTotal(lines, catalog.items, customer?.member);
-  const sale = checkout.revisedSale ?? (customer && lines.length > 0 && preview !== null ? {
+  const pricing = previewPricing(lines, catalog.items, customer?.member);
+  const sale = customer && lines.length > 0 && pricing ? {
     customerId: customer.id,
     items: lines.map(({ id, quantity }) => ({ productId: id, quantity })),
-    expectedTotal: preview,
-  } : null);
+    expectedTotal: pricing.total,
+  } : null;
   const frozen = checkout.pending ?? (checkout.revisedSale && { payload: checkout.revisedSale });
+
+  function editCart() {
+    checkout.resetQuote();
+    catalog.retry();
+    setCustomer(null);
+    setCustomerSelection((previous) => previous + 1);
+  }
 
   function addLine(event) {
     event.preventDefault();
@@ -60,7 +70,7 @@ export default function SalesTransaction() {
       )}
 
       <div hidden={Boolean(frozen)}>
-        <CustomerLookup onCustomerChange={setCustomer} />
+        <CustomerLookup key={customerSelection} onCustomerChange={setCustomer} />
 
         <div className="my-6 rounded-lg bg-gray-100 p-4">
           <h2 className="mb-3 font-semibold">Add catalog item</h2>
@@ -79,7 +89,7 @@ export default function SalesTransaction() {
                 </select>
               </label>
               <label>
-                Quantity
+                Total units handed over
                 <input type="number" min="1" step="1" required value={quantity} onChange={(event) => setQuantity(event.target.value)} className="mt-1 block w-24 rounded border p-2" />
               </label>
               <button type="submit" disabled={!canAdd} className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50">
@@ -109,27 +119,31 @@ export default function SalesTransaction() {
 
       <div className="space-y-3">
         {checkout.error && <p role="alert" className="text-red-700">{checkout.error}</p>}
-        {!frozen && customer && lines.length > 0 && preview === null && catalog.status === "ready" && (
+        {!frozen && customer && lines.length > 0 && pricing === null && catalog.status === "ready" && (
           <p role="status">Cannot calculate the total. Check the customer and catalog items.</p>
         )}
         {checkout.pending && !checkout.busy && (
           <p>Retry the same payment attempt to confirm whether it was recorded.</p>
         )}
-        {(frozen || sale) && (
-          <p className="font-semibold">
-            {checkout.pending ? "Confirmed cash amount" : checkout.revisedSale ? "Updated cash total" : "Estimated cash total"}: ₱{(frozen?.payload ?? sale).expectedTotal}
-          </p>
-        )}
-        <button
-          type="button"
-          disabled={checkout.busy || (!sale && !checkout.pending)}
-          onClick={() => checkout.confirm(sale)}
-          className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50"
-        >
-          {checkout.busy ? "Confirming…" : checkout.pending ? "Retry same sale" : "Confirm paid cash sale"}
-        </button>
-        {checkout.revisedSale && !checkout.pending && (
-          <button type="button" onClick={checkout.resetQuote} className="ml-3 underline">Edit cart</button>
+        {checkout.revisedSale && !checkout.pending ? (
+          <RevisedCashQuote sale={checkout.revisedSale} onConfirm={checkout.confirm} onEdit={editCart} />
+        ) : (
+          <>
+            {!checkout.pending && sale && <PricingBreakdown pricing={pricing} />}
+            {(checkout.pending || sale) && (
+              <p className="font-semibold">
+                {checkout.pending ? "Confirmed cash amount" : "Estimated cash total"}: ₱{(checkout.pending?.payload ?? sale).expectedTotal}
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={checkout.busy || (!sale && !checkout.pending)}
+              onClick={() => checkout.confirm(sale)}
+              className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50"
+            >
+              {checkout.busy ? "Confirming…" : checkout.pending ? "Retry same sale" : "Confirm paid cash sale"}
+            </button>
+          </>
         )}
       </div>
     </section>

@@ -60,14 +60,16 @@ function SavedReceipt({ id }) {
       <div className="my-4 overflow-x-auto print:overflow-visible">
         <table className="w-full text-left">
           <thead><tr className="border-b">
-            <th scope="col">Product</th><th scope="col">Qty</th>
-            <th scope="col">Unit price</th><th scope="col">Discount</th><th scope="col">Total</th>
+            <th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Paid</th><th scope="col">Free</th>
+            <th scope="col">Unit price</th><th scope="col">Promo savings</th><th scope="col">Member savings</th><th scope="col">Total</th>
           </tr></thead>
           <tbody>
             {receipt.items.map((line) => (
               <tr key={line.productId} className="border-b">
                 <td>{line.productName}</td><td>{line.quantity}</td>
-                <td>₱{line.unitPrice}</td><td>{line.discountPercent}%</td><td>₱{line.lineTotal}</td>
+                <td>{line.paidQuantity}</td><td>{line.freeQuantity}</td>
+                <td>₱{line.unitPrice}</td><td>₱{line.promoDiscount}</td>
+                <td>₱{line.memberDiscount} ({line.discountPercent}%)</td><td>₱{line.lineTotal}</td>
               </tr>
             ))}
           </tbody>
@@ -75,7 +77,8 @@ function SavedReceipt({ id }) {
       </div>
       <dl className="mb-4 grid grid-cols-2 gap-1">
         <dt>Subtotal</dt><dd>₱{receipt.subtotal}</dd>
-        <dt>Discount</dt><dd>₱{receipt.discountTotal}</dd>
+        <dt>Promo savings</dt><dd>₱{receipt.promoDiscountTotal}</dd>
+        <dt>Member savings</dt><dd>₱{receipt.memberDiscountTotal}</dd>
         <dt className="font-bold">Total</dt><dd className="font-bold">₱{receipt.total}</dd>
       </dl>
       <button type="button" onClick={() => window.print()} className="rounded bg-indigo-700 px-4 py-2 text-white print:hidden">

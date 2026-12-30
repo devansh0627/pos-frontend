@@ -23,4 +23,4 @@ Run `npm run lint` and `npm run build`. For local integration, start the checkou
 
 Use staff accounts provisioned on the backend; there is no public signup. The browser restores the server-issued session on refresh. Cashiers see Create Order and View Orders, while admins also see catalog, customer, and staff lists. Order visibility is decided by the backend.
 
-Create Order supports customer lookup, saving a missing phone number, and recording paid cash sales. Saved receipts can be reopened and printed. The admin product, customer, and staff lists are read-only. Promotions, credit, and later payments are not available.
+Create Order supports customer lookup, saving a missing phone number, and recording paid cash sales. Saved receipts can be reopened and printed. Admins can configure and toggle Buy N Get M Free offers in Products. The customer and staff lists are read-only. Credit and later payments are not available.
