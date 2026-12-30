@@ -36,7 +36,7 @@ export default function Navbar() {
   }
 
   return (
-    <aside className="flex flex-col gap-4 bg-gray-800 p-4 text-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0">
+    <aside className="flex flex-col gap-4 bg-gray-800 p-4 text-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 print:hidden">
       <div>
         <p className="font-bold">POS</p>
         <p className="text-sm text-gray-300">{staff.name}</p>

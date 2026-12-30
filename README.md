@@ -1,6 +1,6 @@
 # POS frontend
 
-React and Vite staff interface for the POS backend.
+React and Vite staff interface for the POS backend. See [frontend design](./DESIGN.md) for checkout recovery and receipt behavior.
 
 ## Local development
 
@@ -17,10 +17,10 @@ A production host must route `/backend/*` to Spring Boot (stripping the prefix) 
 
 ## Checks
 
-Run `npm run lint` and `npm run build`. For local integration, start the Phase 1 backend against a test database and check `/backend/actuator/health` through Vite.
+Run `npm run lint` and `npm run build`. For local integration, start the checkout-capable backend against a test database and check `/backend/actuator/health` through Vite.
 
 ## Current scope
 
 Use staff accounts provisioned on the backend; there is no public signup. The browser restores the server-issued session on refresh. Cashiers see Create Order and View Orders, while admins also see catalog, customer, and staff lists. Order visibility is decided by the backend.
 
-Create Order supports customer name search and saving a missing phone number. The order itself remains draft-only: the app cannot create sales, receipts, or settlements. The admin product, customer, and staff lists are read-only.
+Create Order supports customer lookup, saving a missing phone number, and recording paid cash sales. Saved receipts can be reopened and printed. The admin product, customer, and staff lists are read-only. Promotions, credit, and later payments are not available.

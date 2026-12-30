@@ -7,7 +7,7 @@ import { useSession } from "../session/context";
 const customersPath = "/api/v1/checkout/customers";
 const loading = { status: "loading", items: [] };
 
-export default function CustomerLookup() {
+export default function CustomerLookup({ onCustomerChange }) {
   const { expireSession } = useSession();
   const [input, setInput] = useState("");
   const [search, setSearch] = useState(loading);
@@ -82,7 +82,12 @@ export default function CustomerLookup() {
                 <button
                   type="button"
                   aria-pressed={selected?.id === customer.id}
-                  onClick={() => setSelected(customer)}
+                  onClick={() => {
+                    if (selected?.id !== customer.id) {
+                      onCustomerChange(null);
+                      setSelected(customer);
+                    }
+                  }}
                   className="w-full rounded px-3 py-2 text-left hover:bg-indigo-50 aria-pressed:bg-indigo-100"
                 >
                   {customer.name} (#{customer.id})
@@ -93,12 +98,12 @@ export default function CustomerLookup() {
           </ul>
         )}
       </div>
-      {selected && <SelectedCustomer key={selected.id} selection={selected} />}
+      {selected && <SelectedCustomer key={selected.id} selection={selected} onCustomerChange={onCustomerChange} />}
     </section>
   );
 }
 
-function SelectedCustomer({ selection }) {
+function SelectedCustomer({ selection, onCustomerChange }) {
   const { expireSession } = useSession();
   const [details, setDetails] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -116,6 +121,7 @@ function SelectedCustomer({ selection }) {
       .then(({ data }) => {
         if (controller.signal.aborted) return;
         setDetails({ status: "ready", customer: data });
+        onCustomerChange(data);
         setNeedsReload(false);
       })
       .catch((error) => {
@@ -128,11 +134,12 @@ function SelectedCustomer({ selection }) {
         setDetails({ status: "failed", error: status });
       });
     return () => controller.abort();
-  }, [attempt, expireSession, path]);
+  }, [attempt, expireSession, onCustomerChange, path]);
 
   useEffect(() => () => saveRequest.current?.abort(), []);
 
   function reload() {
+    onCustomerChange(null);
     setErrorMessage("");
     setDetails({ status: "loading" });
     setAttempt((previous) => previous + 1);

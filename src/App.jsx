@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import Navbar from "./component/Navbar";
 import ViewCustomers from "./pages/customersView";
@@ -5,6 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import ProductList from "./pages/productsView";
 import SalesTransaction from "./pages/ordersAdd";
 import ViewOrders from "./pages/ordersView";
+import SalesReceipt from "./pages/SalesReceipt";
 import StaffSignIn from "./pages/StaffSignIn";
 import StaffList from "./pages/StaffList";
 import SessionProvider from "./session/SessionProvider";
@@ -17,7 +19,7 @@ function StaffLayout() {
   return (
     <div className="min-h-screen md:flex">
       <Navbar />
-      <main className="min-w-0 flex-1 p-4 md:p-6">
+      <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0">
         <Outlet />
       </main>
     </div>
@@ -39,8 +41,41 @@ function Unavailable({ title }) {
   );
 }
 
+function StaffSessionChanged() {
+  const { previousStaff, staff, recheckSession, signOut } = useSession();
+  const [switching, setSwitching] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function switchBack() {
+    setSwitching(true);
+    setFailed(false);
+    try {
+      await signOut();
+    } catch {
+      setFailed(true);
+      setSwitching(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto mt-16 max-w-lg space-y-4 rounded-xl bg-white p-6 shadow">
+      <h1 className="text-2xl font-bold">Staff session changed</h1>
+      <p>This tab was using {previousStaff.name}. The current session is {staff.name}. Any pending sale stays with the original cashier.</p>
+      {failed && <p role="alert">Could not sign out. Check the connection and try again.</p>}
+      <div className="flex flex-wrap gap-3">
+        <button type="button" disabled={switching} onClick={() => recheckSession(staff.id)} className="rounded bg-indigo-700 px-4 py-2 text-white">
+          Continue as {staff.name}
+        </button>
+        <button type="button" disabled={switching} onClick={switchBack} className="rounded border px-4 py-2">
+          Sign out to switch back
+        </button>
+      </div>
+    </main>
+  );
+}
+
 function AppRoutes() {
-  const { status, staff, retrySession } = useSession();
+  const { status, staff, recheckSession } = useSession();
 
   if (status === "loading") {
     return <main className="p-6"><p role="status">Checking staff session…</p></main>;
@@ -50,10 +85,12 @@ function AppRoutes() {
     return (
       <main className="p-6">
         <p role="alert">Could not check your staff session.</p>
-        <button className="mt-2 underline" onClick={retrySession}>Try again</button>
+        <button className="mt-2 underline" onClick={() => recheckSession()}>Try again</button>
       </main>
     );
   }
+
+  if (status === "changed") return <StaffSessionChanged />;
 
   const home = staff?.role === "ADMIN" ? "/Dashboard" : "/addOrders";
   const homeOrLogin = staff ? home : "/login";
@@ -64,7 +101,7 @@ function AppRoutes() {
       <Route element={<StaffLayout />}>
         <Route path="/addOrders" element={<SalesTransaction />} />
         <Route path="/viewOrders" element={<ViewOrders />} />
-        <Route path="/orders/receipt/:receiptNo" element={<Unavailable title="Sales receipt" />} />
+        <Route path="/orders/receipt/:id" element={<SalesReceipt />} />
         <Route path="/orders/pay/:receiptNo" element={<Unavailable title="Record payment" />} />
         <Route element={<AdminOnly />}>
           <Route path="/Dashboard" element={<Dashboard />} />
