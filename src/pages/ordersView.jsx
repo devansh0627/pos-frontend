@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useApiList } from "../api/useApiList";
 import ListFeedback from "../component/ListFeedback";
 
@@ -18,6 +19,7 @@ export default function ViewOrders() {
                 <th scope="col" className="p-3">Customer</th>
                 <th scope="col" className="p-3">Order status</th>
                 <th scope="col" className="p-3">Payment status</th>
+                <th scope="col" className="p-3">Receipt</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -28,6 +30,11 @@ export default function ViewOrders() {
                   <td className="p-3">{order.customer?.name ?? "Not recorded"}</td>
                   <td className="p-3">{order.orderStatus ?? "Not recorded"}</td>
                   <td className="p-3">{order.paymentStatus ?? "Not recorded"}</td>
+                  <td className="p-3">
+                    {order.receiptAvailable === true && (
+                      <Link className="underline" to={`/orders/receipt/${order.id}`}>Reprint</Link>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

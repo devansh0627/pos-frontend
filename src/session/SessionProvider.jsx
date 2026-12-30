@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import { csrfHeaders } from "../api/csrf";
 import { SessionContext } from "./context";
@@ -7,7 +7,7 @@ const authPath = "/api/v1/auth";
 
 async function readStaff(signal) {
   const { data } = await api.get(authPath + "/me", { signal });
-  if (!["ADMIN", "CASHIER"].includes(data?.role)) {
+  if (!Number.isSafeInteger(data?.id) || data.id <= 0 || !["ADMIN", "CASHIER"].includes(data.role)) {
     throw new Error("Unexpected staff session response");
   }
   return data;
@@ -15,25 +15,57 @@ async function readStaff(signal) {
 
 export default function SessionProvider({ children }) {
   const [session, setSession] = useState({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const acceptedStaff = useRef(null);
+  const activeCheck = useRef(null);
+  const channel = useRef(null);
+
+  const acceptStaff = useCallback((staff) => {
+    acceptedStaff.current = staff;
+    setSession({ status: "ready", staff });
+  }, []);
+
+  const recheckSession = useCallback(async (acceptedId) => {
+    activeCheck.current?.abort();
+    const controller = new AbortController();
+    activeCheck.current = controller;
+    setSession({ status: "loading" });
+    try {
+      const staff = await readStaff(controller.signal);
+      if (controller.signal.aborted) return;
+
+      const previousStaff = acceptedStaff.current;
+      if (previousStaff && previousStaff.id !== staff.id && staff.id !== acceptedId) {
+        setSession({ status: "changed", previousStaff, staff });
+      } else {
+        acceptStaff(staff);
+      }
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setSession({ status: error.response?.status === 401 ? "signed-out" : "unavailable" });
+    }
+  }, [acceptStaff]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    readStaff(controller.signal)
-      .then((staff) => {
-        if (!controller.signal.aborted) setSession({ status: "ready", staff });
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-        setSession({ status: error.response?.status === 401 ? "signed-out" : "unavailable" });
-      });
-    return () => controller.abort();
-  }, [attempt]);
+    // A notification contains no identity. Only the server can tell us who owns the cookie.
+    const broadcast = typeof BroadcastChannel === "function" ? new BroadcastChannel("pos:staff-session") : null;
+    channel.current = broadcast;
+    if (broadcast) {
+      broadcast.onmessage = ({ data }) => {
+        if (data === "session-changed") void recheckSession();
+      };
+    }
+    void recheckSession();
+    return () => {
+      activeCheck.current?.abort();
+      broadcast?.close();
+      channel.current = null;
+    };
+  }, [recheckSession]);
 
-  function retrySession() {
-    setSession({ status: "loading" });
-    setAttempt((previous) => previous + 1);
-  }
+  const expireSession = useCallback(() => {
+    activeCheck.current?.abort();
+    setSession({ status: "signed-out" });
+  }, []);
 
   async function signIn(username, password) {
     const headers = await csrfHeaders();
@@ -48,8 +80,11 @@ export default function SessionProvider({ children }) {
       if (error.response?.status === 403) return "csrf";
       throw error;
     }
+    channel.current?.postMessage("session-changed");
+    activeCheck.current?.abort();
     const staff = await readStaff();
-    setSession({ status: "ready", staff });
+    activeCheck.current?.abort();
+    acceptStaff(staff);
     return "success";
   }
 
@@ -61,14 +96,11 @@ export default function SessionProvider({ children }) {
       if (error.response?.status !== 401) throw error;
     }
     expireSession();
+    channel.current?.postMessage("session-changed");
   }
 
-  const expireSession = useCallback(() => {
-    setSession({ status: "signed-out" });
-  }, []);
-
   return (
-    <SessionContext.Provider value={{ ...session, retrySession, signIn, signOut, expireSession }}>
+    <SessionContext.Provider value={{ ...session, recheckSession, signIn, signOut, expireSession }}>
       {children}
     </SessionContext.Provider>
   );
