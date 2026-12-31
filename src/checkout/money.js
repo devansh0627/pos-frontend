@@ -1,4 +1,4 @@
-function toCentavos(value) {
+export function toCentavos(value) {
   if (typeof value !== "number" && typeof value !== "string") return null;
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
   if (!match) return null;
@@ -6,7 +6,7 @@ function toCentavos(value) {
   return typeof value === "number" && cents > BigInt(Number.MAX_SAFE_INTEGER) ? null : cents;
 }
 
-function decimalAmount(cents) {
+export function decimalAmount(cents) {
   return `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
 }
 

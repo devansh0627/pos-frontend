@@ -69,7 +69,7 @@ export default function SalesTransaction() {
       <p>Cashier: {staff.name}</p>
       {frozen && (
         <div className="my-4 rounded border p-3">
-          <p>Customer #{frozen.payload.customerId} · {frozen.payload.paymentMethod === "CREDIT" ? "Credit" : "Cash"}</p>
+          <p>Customer #{frozen.payload.customerId} · {frozen.payload.paymentMethod === "CREDIT" ? "Buy on credit" : "Pay now · Cash"}</p>
           <ul className="list-disc pl-5">
             {frozen.payload.items.map(({ productId, quantity }) => (
               <li key={productId}>Product #{productId} × {quantity}</li>
@@ -140,13 +140,14 @@ export default function SalesTransaction() {
           <>
             {!checkout.pending && canUseCredit && (
               <label className="block">
-                Payment method
+                Payment timing
                 <select value={method} onChange={(event) => setMethod(event.target.value)} className="ml-2 rounded border p-2">
-                  <option value="CASH">Cash</option>
-                  <option value="CREDIT">Credit</option>
+                  <option value="CASH">Pay now</option>
+                  <option value="CREDIT">Buy on credit</option>
                 </select>
               </label>
             )}
+            {!checkout.pending && paymentMethod === "CASH" && <p>Payment method: Cash</p>}
             {!checkout.pending && sale && <PricingBreakdown pricing={pricing} />}
             {(checkout.pending || sale) && (
               <p className="font-semibold">

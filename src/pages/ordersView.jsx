@@ -37,8 +37,8 @@ function OrderResults({ filter }) {
                 <th scope="col" className="p-3">Customer</th>
                 <th scope="col" className="p-3">Order status</th>
                 <th scope="col" className="p-3">Payment status</th>
-                <th scope="col" className="p-3">Receipt</th>
-                <th scope="col" className="p-3">Credit payments</th>
+                <th scope="col" className="p-3">Sale receipt</th>
+                <th scope="col" className="p-3">Credit balance and payments</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -51,14 +51,14 @@ function OrderResults({ filter }) {
                   <td className="p-3">{order.paymentStatus ?? "Not recorded"}</td>
                   <td className="p-3">
                     {order.receiptAvailable === true && (
-                      <Link className="underline" to={`/orders/receipt/${order.id}`}>Reprint</Link>
+                      <Link className="underline" to={`/orders/receipt/${order.id}`}>View sale receipt</Link>
                     )}
                   </td>
                   <td className="p-3">
                     {order.paymentMethod === "CREDIT" && (
                       <>
                         <p>Due {order.dueDate}</p>
-                        <Link className="underline" to={`/orders/pay/${order.id}`}>View payments</Link>
+                        <Link className="underline" to={`/orders/pay/${order.id}`}>View balance and payments</Link>
                       </>
                     )}
                   </td>

@@ -50,46 +50,80 @@ function SavedReceipt({ id }) {
 
   const { receipt } = result;
   return (
-    <article className="mx-auto max-w-2xl bg-white p-6 shadow print:p-0 print:shadow-none">
+    <article className="thermal-receipt mx-auto max-w-2xl bg-white p-4 shadow sm:p-6 print:p-0 print:shadow-none">
       <h1 className="text-2xl font-bold">Sales receipt #{receipt.id}</h1>
       <address className="mt-2 whitespace-pre-line not-italic">{receipt.storeAddress}</address>
       <p className="mt-2"><time dateTime={receipt.purchasedAt}>{storeTime.format(new Date(receipt.purchasedAt))}</time> (Philippine time)</p>
       <p>Customer: {receipt.customerName}</p>
       <p>Cashier: {receipt.cashierName}</p>
-      <p>Payment: {receipt.paymentMethod === "CREDIT" ? "Credit sale" : "Paid in cash"}</p>
       {receipt.paymentMethod === "CREDIT" && (
         <>
+          <p>Sale type: Buy on credit</p>
           <p>Due date: {receipt.dueDate}</p>
           <p>Daily interest rate: {receipt.dailyInterestRate}%</p>
         </>
       )}
-      <div className="my-4 overflow-x-auto print:overflow-visible">
-        <table className="w-full text-left">
-          <thead><tr className="border-b">
-            <th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Paid</th><th scope="col">Free</th>
-            <th scope="col">Unit price</th><th scope="col">Promo savings</th><th scope="col">Member savings</th><th scope="col">Total</th>
-          </tr></thead>
-          <tbody>
-            {receipt.items.map((line) => (
-              <tr key={line.productId} className="border-b">
-                <td>{line.productName}</td><td>{line.quantity}</td>
-                <td>{line.paidQuantity}</td><td>{line.freeQuantity}</td>
-                <td>₱{line.unitPrice}</td><td>₱{line.promoDiscount}</td>
-                <td>₱{line.memberDiscount} ({line.discountPercent}%)</td><td>₱{line.lineTotal}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <dl className="mb-4 grid grid-cols-2 gap-1">
-        <dt>Subtotal</dt><dd>₱{receipt.subtotal}</dd>
-        <dt>Promo savings</dt><dd>₱{receipt.promoDiscountTotal}</dd>
-        <dt>Member savings</dt><dd>₱{receipt.memberDiscountTotal}</dd>
-        <dt className="font-bold">{receipt.paymentMethod === "CREDIT" ? "Starting balance" : "Total"}</dt><dd className="font-bold">₱{receipt.total}</dd>
+      {receipt.paymentMethod === "CASH" && (
+        <>
+          <p>Payment received at checkout</p>
+          <p>Payment method: Cash</p>
+        </>
+      )}
+      <ReceiptItems items={receipt.items} />
+      <dl className="thermal-totals mb-4 grid grid-cols-2 gap-1">
+        <div className="contents"><dt>Subtotal</dt><dd>₱{receipt.subtotal}</dd></div>
+        {Number(receipt.promoDiscountTotal) > 0 && (
+          <div className="contents"><dt>Promo savings</dt><dd>₱{receipt.promoDiscountTotal}</dd></div>
+        )}
+        {Number(receipt.memberDiscountTotal) > 0 && (
+          <div className="contents"><dt>Member savings</dt><dd>₱{receipt.memberDiscountTotal}</dd></div>
+        )}
+        <div className="contents"><dt className="font-bold">{receipt.paymentMethod === "CREDIT" ? "Starting balance" : "Total"}</dt><dd className="font-bold">₱{receipt.total}</dd></div>
       </dl>
       <button type="button" onClick={() => window.print()} className="rounded bg-indigo-700 px-4 py-2 text-white print:hidden">
         Print receipt
       </button>
     </article>
+  );
+}
+
+function ReceiptItems({ items }) {
+  const quantityCell = "px-1 py-2 text-center tabular-nums sm:px-2";
+  const amountCell = "px-1 py-2 text-right tabular-nums sm:px-2";
+
+  return (
+    <div className="thermal-items my-4 overflow-x-auto print:overflow-visible">
+      <table className="w-full border-collapse text-left text-sm print:table-fixed print:text-xs">
+        <colgroup>
+          <col className="print:w-[43%]" />
+          <col className="print:w-[11%]" />
+          <col className="print:w-[23%]" />
+          <col className="print:w-[23%]" />
+        </colgroup>
+        <thead>
+          <tr className="border-b">
+            <th scope="col" className="py-2 pr-2">Product</th>
+            <th scope="col" className={quantityCell}>Qty</th>
+            <th scope="col" className={amountCell}>Unit price</th>
+            <th scope="col" className={amountCell}>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((line) => (
+            <tr key={line.productId} className="break-inside-avoid border-b align-top">
+              <td className="py-2 pr-2 [overflow-wrap:anywhere]">
+                {line.productName}
+                {line.freeQuantity > 0 && (
+                  <p className="mt-1 text-xs text-gray-700">{line.paidQuantity} paid · {line.freeQuantity} free</p>
+                )}
+              </td>
+              <td className={quantityCell}>{line.quantity}</td>
+              <td className={amountCell}><span className="whitespace-nowrap">₱{line.unitPrice}</span></td>
+              <td className={amountCell}><span className="whitespace-nowrap">₱{line.lineTotal}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -1,0 +1,84 @@
+@media print {
+  /* Use the paper size and roll length selected in the printer driver. */
+  @page thermal-receipt {
+    size: auto;
+    margin: 0;
+  }
+
+  .thermal-receipt {
+    page: thermal-receipt;
+    box-sizing: border-box;
+    width: 72mm;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 3mm 0;
+    color: #000;
+    background: #fff;
+    font: 9pt/1.35 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .thermal-receipt h1 {
+    margin: 0 0 2mm;
+    font-size: 12pt;
+    line-height: 1.2;
+  }
+
+  .thermal-receipt address,
+  .thermal-receipt p {
+    margin-block: 0 0.6mm;
+  }
+
+  .thermal-items {
+    margin-block: 2mm;
+    overflow: visible;
+  }
+
+  .thermal-items table {
+    table-layout: fixed;
+    font-size: inherit;
+  }
+
+  .thermal-items th,
+  .thermal-items td {
+    padding-block: 1mm;
+    padding-inline: 0.5mm;
+  }
+
+  .thermal-items th:first-child,
+  .thermal-items td:first-child {
+    padding-inline-start: 0;
+  }
+
+  .thermal-items tr {
+    break-inside: avoid;
+  }
+
+  .thermal-items td span {
+    white-space: normal;
+  }
+
+  .thermal-items td p {
+    margin: 0.6mm 0 0;
+    color: inherit;
+    font-size: 8pt;
+  }
+
+  .thermal-totals {
+    display: block;
+    margin: 2mm 0 0;
+  }
+
+  .thermal-totals > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 24mm);
+    gap: 2mm;
+    padding-block: 0.5mm;
+    break-inside: avoid;
+  }
+
+  .thermal-totals dd {
+    text-align: right;
+  }
+}
