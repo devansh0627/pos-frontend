@@ -12,6 +12,8 @@ const adminLinks = [
   { label: "Products", to: "/viewProducts" },
   { label: "Customers", to: "/viewCustomers" },
   { label: "Staff", to: "/staff" },
+  { label: "Payment review", to: "/admin/payments" },
+  { label: "Credit settings", to: "/admin/credit-settings" },
 ];
 
 export default function Navbar() {

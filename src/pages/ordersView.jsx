@@ -1,13 +1,31 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApiList } from "../api/useApiList";
 import ListFeedback from "../component/ListFeedback";
 
 export default function ViewOrders() {
-  const orders = useApiList("/getOrders");
-
+  const [filter, setFilter] = useState("");
   return (
     <section>
       <h1 className="mb-4 text-2xl font-bold">View Orders</h1>
+      <label className="mb-4 block">
+        Payment status
+        <select value={filter} onChange={(event) => setFilter(event.target.value)} className="ml-2 rounded border p-2">
+          <option value="">All</option>
+          <option value="PAID">Paid</option>
+          <option value="UNPAID">Unpaid</option>
+        </select>
+      </label>
+      <OrderResults key={filter} filter={filter} />
+    </section>
+  );
+}
+
+function OrderResults({ filter }) {
+  const orders = useApiList(filter ? `/getOrders?payment=${filter}` : "/getOrders");
+
+  return (
+    <>
       <ListFeedback result={orders} label="orders" />
       {orders.items.length > 0 && (
         <div className="overflow-x-auto rounded-lg bg-white shadow">
@@ -20,6 +38,7 @@ export default function ViewOrders() {
                 <th scope="col" className="p-3">Order status</th>
                 <th scope="col" className="p-3">Payment status</th>
                 <th scope="col" className="p-3">Receipt</th>
+                <th scope="col" className="p-3">Credit payments</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -35,12 +54,20 @@ export default function ViewOrders() {
                       <Link className="underline" to={`/orders/receipt/${order.id}`}>Reprint</Link>
                     )}
                   </td>
+                  <td className="p-3">
+                    {order.paymentMethod === "CREDIT" && (
+                      <>
+                        <p>Due {order.dueDate}</p>
+                        <Link className="underline" to={`/orders/pay/${order.id}`}>View payments</Link>
+                      </>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-    </section>
+    </>
   );
 }

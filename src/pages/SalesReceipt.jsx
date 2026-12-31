@@ -56,7 +56,13 @@ function SavedReceipt({ id }) {
       <p className="mt-2"><time dateTime={receipt.purchasedAt}>{storeTime.format(new Date(receipt.purchasedAt))}</time> (Philippine time)</p>
       <p>Customer: {receipt.customerName}</p>
       <p>Cashier: {receipt.cashierName}</p>
-      <p>Payment: {receipt.paymentMethod === "CASH" ? "Paid in cash" : receipt.paymentMethod}</p>
+      <p>Payment: {receipt.paymentMethod === "CREDIT" ? "Credit sale" : "Paid in cash"}</p>
+      {receipt.paymentMethod === "CREDIT" && (
+        <>
+          <p>Due date: {receipt.dueDate}</p>
+          <p>Daily interest rate: {receipt.dailyInterestRate}%</p>
+        </>
+      )}
       <div className="my-4 overflow-x-auto print:overflow-visible">
         <table className="w-full text-left">
           <thead><tr className="border-b">
@@ -79,7 +85,7 @@ function SavedReceipt({ id }) {
         <dt>Subtotal</dt><dd>₱{receipt.subtotal}</dd>
         <dt>Promo savings</dt><dd>₱{receipt.promoDiscountTotal}</dd>
         <dt>Member savings</dt><dd>₱{receipt.memberDiscountTotal}</dd>
-        <dt className="font-bold">Total</dt><dd className="font-bold">₱{receipt.total}</dd>
+        <dt className="font-bold">{receipt.paymentMethod === "CREDIT" ? "Starting balance" : "Total"}</dt><dd className="font-bold">₱{receipt.total}</dd>
       </dl>
       <button type="button" onClick={() => window.print()} className="rounded bg-indigo-700 px-4 py-2 text-white print:hidden">
         Print receipt
