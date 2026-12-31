@@ -43,6 +43,7 @@ export default function RevisedSaleQuote({ sale, onConfirm, onEdit }) {
   return (
     <div className="space-y-3">
       <p className="font-semibold">{credit ? "Updated credit balance" : "Updated cash total"}: ₱{sale.expectedTotal}</p>
+      {!credit && <p>Payment method: Cash</p>}
       {result.status === "loading" && <p role="status">Refreshing the price breakdown…</p>}
       {result.status === "ready" && <PricingBreakdown pricing={result.pricing} />}
       {result.status === "failed" && <p role="alert">Could not refresh the price breakdown.</p>}

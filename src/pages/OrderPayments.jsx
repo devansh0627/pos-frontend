@@ -37,7 +37,7 @@ function OrderPaymentDetail({ id }) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-bold">Credit payments for order #{id}</h1>
+      <h1 className="text-2xl font-bold">Credit balance and payments for order #{id}</h1>
       <Link className="underline" to="/viewOrders">Back to View Orders</Link>
       {payment.message && <p role={payment.message.error ? "alert" : "status"}>{payment.message.text}</p>}
       {resource.status !== "ready" ? <ResourceFeedback resource={resource} label="Credit balance" /> : (
@@ -49,7 +49,7 @@ function OrderPaymentDetail({ id }) {
             <dt>Balance as of</dt><dd>{summary.asOfDate}</dd>
             <dt>Principal</dt><dd>₱{summary.principal}</dd>
             <dt>Late interest</dt><dd>₱{summary.interest}</dd>
-            <dt className="font-bold">Outstanding</dt><dd className="font-bold">₱{summary.outstanding}</dd>
+            <dt className="font-bold">Current outstanding</dt><dd className="font-bold">₱{summary.outstanding}</dd>
           </dl>
           {summary.pendingPaymentId != null && <p role="status">Pending approval. The balance has not been reduced.</p>}
           <button type="button" className="underline" onClick={resource.reload}>Refresh balance</button>
@@ -80,7 +80,7 @@ function OrderPaymentDetail({ id }) {
                   {item.status === "APPROVED" && (
                     <>
                       <p>Interest paid: ₱{item.interestPaid} · Principal paid: ₱{item.principalPaid}</p>
-                      <Link className="underline" to={`/payments/receipt/${item.id}`}>Reprint payment receipt</Link>
+                      <Link className="underline" to={`/payments/receipt/${item.id}`}>View payment receipt</Link>
                     </>
                   )}
                 </li>

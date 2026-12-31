@@ -19,7 +19,11 @@ Admins set both quantities together when saving and enabling an offer. A toggle 
 
 ## Receipts
 
-After save, navigate to the receipt URL by sale ID. The page loads the saved snapshot through the backend on navigation, refresh, and when opened from **Reprint** in View Orders. The list only offers Reprint when the backend reports a snapshot. The receipt displays the saved paid/free quantities, promo/member savings, totals, names, address, and purchase time (shown in Philippine time), without the customer phone. Printing uses the browser print dialog and does not write anything. The backend decides which staff can read a receipt, including direct links.
+**Sale receipt — what was sold and for how much.** After checkout, or from **View sale receipt** in View Orders, load the saved sale by ID. A Pay now sale records that payment was received and displays the actual method (currently Cash). A Buy on credit sale preserves the original starting balance and due date even after later payments. The item table shows total units handed over, with a paid/free note only when there are free units. Nonzero promo and member savings appear separately. No receipt includes the customer phone.
+
+**Credit balance and payments — what is owed now.** Only credit orders offer **View balance and payments**. This staff view shows the backend's current outstanding amount and the payment history. It is not the source for historical receipt balances.
+
+**Payment receipt — what was collected on a specific visit.** Approved entries offer **View payment receipt**. The document shows this payment, the approved total paid through it, and the balance immediately after it. **View current balance** opens the live credit balance separately. Reopening either receipt loads its saved data; printing never writes anything.
 
 ## Credit and payment review
 
@@ -27,4 +31,10 @@ After save, navigate to the receipt URL by sale ID. The page loads the saved sna
 - The payment view shows the server's principal, late interest, outstanding total and as-of date. Pending submissions do not reduce the balance. The cashier can refresh the balance after review without re-entering any amount. The UI never accrues interest or applies a payment locally.
 - Collection recovery stores the original order, amount, expected staff ID and UUID per staff and order in the tab. A pending submission hides the new-payment form. A retained attempt can still be retried with the same body and key to resolve an uncertain response. A new payment requires a new explicit submission.
 - The admin queue sends an explicit approve or reject decision with the expected staff ID. A retained decision can be replayed after refresh even if the item has left the pending queue; the UI does not send the opposite decision to recover. Refresh the queue and use the order balance link after review.
-- Only an approved payment offers a link to its saved receipt. Receipt output reads the server's saved allocation and remaining amounts, not the current balance. Reprinting never changes payment state.
+- Only an approved payment offers a link to its saved receipt. Receipt output uses the saved amount, allocation and balance after that payment. Total paid is the exact sum of approved collections up through that receipt; later, pending and rejected payments are excluded. Printing is unavailable until the payment history can be loaded and the total verified. Reprinting never changes payment state.
+
+## Thermal receipt printing
+
+Cash, credit, and approved payment receipts share a print-only layout for 80 mm roll stock, centered in a conservative 72 mm content area. The driver selects paper size and roll length; the app does not fix page height. Printing hides navigation and controls, keeps label/amount pairs together, and uses the same saved data as the screen. Select 80 mm paper and disable browser headers and footers when printing.
+
+On the store printer, verify the actual printable width, alignment at 100% scale, text weight, and final feed/cut. Test a longer multi-item receipt to check pagination and make sure no amounts or product names clip.
