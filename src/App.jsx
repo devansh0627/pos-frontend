@@ -9,6 +9,10 @@ import ViewOrders from "./pages/ordersView";
 import SalesReceipt from "./pages/SalesReceipt";
 import StaffSignIn from "./pages/StaffSignIn";
 import StaffList from "./pages/StaffList";
+import OrderPayments from "./pages/OrderPayments";
+import PaymentReview from "./pages/PaymentReview";
+import PaymentReceipt from "./pages/PaymentReceipt";
+import CreditSettings from "./pages/CreditSettings";
 import SessionProvider from "./session/SessionProvider";
 import { useSession } from "./session/context";
 
@@ -102,7 +106,8 @@ function AppRoutes() {
         <Route path="/addOrders" element={<SalesTransaction />} />
         <Route path="/viewOrders" element={<ViewOrders />} />
         <Route path="/orders/receipt/:id" element={<SalesReceipt />} />
-        <Route path="/orders/pay/:receiptNo" element={<Unavailable title="Record payment" />} />
+        <Route path="/orders/pay/:id" element={<OrderPayments />} />
+        <Route path="/payments/receipt/:id" element={<PaymentReceipt />} />
         <Route element={<AdminOnly />}>
           <Route path="/Dashboard" element={<Dashboard />} />
           <Route path="/viewProducts" element={<ProductList />} />
@@ -112,7 +117,8 @@ function AppRoutes() {
           <Route path="/addCustomers" element={<Unavailable title="Add customer" />} />
           <Route path="/customerDetails/:accNo" element={<Unavailable title="Customer details" />} />
           <Route path="/purchaseHistory/:accNo" element={<Unavailable title="Purchase history" />} />
-          <Route path="/PayReceipts" element={<Unavailable title="Payment receipts" />} />
+          <Route path="/admin/payments" element={<PaymentReview />} />
+          <Route path="/admin/credit-settings" element={<CreditSettings />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to={homeOrLogin} replace />} />

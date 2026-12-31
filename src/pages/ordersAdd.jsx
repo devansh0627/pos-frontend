@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useApiList } from "../api/useApiList";
 import ListFeedback from "../component/ListFeedback";
 import CustomerLookup from "../checkout/CustomerLookup";
 import { useSession } from "../session/context";
 import { previewPricing } from "../checkout/money";
 import PricingBreakdown from "../checkout/PricingBreakdown";
-import RevisedCashQuote from "../checkout/RevisedCashQuote";
+import RevisedSaleQuote from "../checkout/RevisedSaleQuote";
 import { useCashCheckout } from "../checkout/useCashCheckout";
 
 export default function SalesTransaction() {
@@ -15,6 +15,7 @@ export default function SalesTransaction() {
   const [quantity, setQuantity] = useState("1");
   const [lines, setLines] = useState([]);
   const [customer, setCustomer] = useState(null);
+  const [method, setMethod] = useState("CASH");
   const [customerSelection, setCustomerSelection] = useState(0);
   const checkout = useCashCheckout(staff.id, catalog.retry);
   const selected = catalog.items.find((product) => String(product.id) === productId);
@@ -23,18 +24,26 @@ export default function SalesTransaction() {
   const remaining = (selected?.quantity ?? 0) - (existingLine?.quantity ?? 0);
   const canAdd = selected && Number.isSafeInteger(requested) && requested > 0 && requested <= remaining;
 
+  const canUseCredit = staff.role === "CASHIER" && customer?.member === true;
+  const paymentMethod = canUseCredit ? method : "CASH";
   const pricing = previewPricing(lines, catalog.items, customer?.member);
   const sale = customer && lines.length > 0 && pricing ? {
     customerId: customer.id,
     items: lines.map(({ id, quantity }) => ({ productId: id, quantity })),
     expectedTotal: pricing.total,
+    paymentMethod,
   } : null;
   const frozen = checkout.pending ?? (checkout.revisedSale && { payload: checkout.revisedSale });
+
+  const changeCustomer = useCallback((next) => {
+    setCustomer(next);
+    if (!next?.member) setMethod("CASH");
+  }, []);
 
   function editCart() {
     checkout.resetQuote();
     catalog.retry();
-    setCustomer(null);
+    changeCustomer(null);
     setCustomerSelection((previous) => previous + 1);
   }
 
@@ -60,7 +69,7 @@ export default function SalesTransaction() {
       <p>Cashier: {staff.name}</p>
       {frozen && (
         <div className="my-4 rounded border p-3">
-          <p>Customer #{frozen.payload.customerId}</p>
+          <p>Customer #{frozen.payload.customerId} · {frozen.payload.paymentMethod === "CREDIT" ? "Credit" : "Cash"}</p>
           <ul className="list-disc pl-5">
             {frozen.payload.items.map(({ productId, quantity }) => (
               <li key={productId}>Product #{productId} × {quantity}</li>
@@ -70,7 +79,7 @@ export default function SalesTransaction() {
       )}
 
       <div hidden={Boolean(frozen)}>
-        <CustomerLookup key={customerSelection} onCustomerChange={setCustomer} />
+        <CustomerLookup key={customerSelection} onCustomerChange={changeCustomer} />
 
         <div className="my-6 rounded-lg bg-gray-100 p-4">
           <h2 className="mb-3 font-semibold">Add catalog item</h2>
@@ -126,13 +135,24 @@ export default function SalesTransaction() {
           <p>Retry the same payment attempt to confirm whether it was recorded.</p>
         )}
         {checkout.revisedSale && !checkout.pending ? (
-          <RevisedCashQuote sale={checkout.revisedSale} onConfirm={checkout.confirm} onEdit={editCart} />
+          <RevisedSaleQuote sale={checkout.revisedSale} onConfirm={checkout.confirm} onEdit={editCart} />
         ) : (
           <>
+            {!checkout.pending && canUseCredit && (
+              <label className="block">
+                Payment method
+                <select value={method} onChange={(event) => setMethod(event.target.value)} className="ml-2 rounded border p-2">
+                  <option value="CASH">Cash</option>
+                  <option value="CREDIT">Credit</option>
+                </select>
+              </label>
+            )}
             {!checkout.pending && sale && <PricingBreakdown pricing={pricing} />}
             {(checkout.pending || sale) && (
               <p className="font-semibold">
-                {checkout.pending ? "Confirmed cash amount" : "Estimated cash total"}: ₱{(checkout.pending?.payload ?? sale).expectedTotal}
+                {checkout.pending
+                  ? "Confirmed amount"
+                  : paymentMethod === "CREDIT" ? "Estimated credit balance" : "Estimated cash total"}: ₱{(checkout.pending?.payload ?? sale).expectedTotal}
               </p>
             )}
             <button
@@ -141,7 +161,8 @@ export default function SalesTransaction() {
               onClick={() => checkout.confirm(sale)}
               className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50"
             >
-              {checkout.busy ? "Confirming…" : checkout.pending ? "Retry same sale" : "Confirm paid cash sale"}
+              {checkout.busy ? "Confirming…" : checkout.pending ? "Retry same sale"
+                : paymentMethod === "CREDIT" ? "Confirm credit sale" : "Confirm paid cash sale"}
             </button>
           </>
         )}

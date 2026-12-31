@@ -5,6 +5,12 @@ import { csrfHeaders } from "../api/csrf";
 import { useSession } from "../session/context";
 
 const salesPath = "/api/v1/checkout/sales";
+const creditRejections = {
+  CREDIT_CASHIER_ONLY: "Only cashiers can create credit sales.",
+  CREDIT_MEMBERS_ONLY: "Credit is only available for members. Select an eligible customer or use cash.",
+  CREDIT_REQUIRES_BALANCE: "A credit sale must have a positive balance.",
+  CREDIT_RATE_NOT_CONFIGURED: "An admin must set the daily interest rate before credit sales can be recorded.",
+};
 
 export function useCashCheckout(staffId, refreshCatalog) {
   const storageKey = `pos:cash-checkout:${staffId}`;
@@ -96,6 +102,10 @@ export function useCashCheckout(staffId, refreshCatalog) {
             ? `Not enough stock for product #${productId}. Update the cart before confirming again.`
             : `Product #${productId} is unavailable. Remove it before confirming again.`);
           refreshCatalog();
+        } else if (Object.hasOwn(creditRejections, code)) {
+          resolveAttempt();
+          setRevisedSale(null);
+          setError(creditRejections[code]);
         } else if (code === "STAFF_SESSION_CHANGED") {
           setError("The staff session changed. This attempt remains with the original cashier.");
           void recheckSession();
