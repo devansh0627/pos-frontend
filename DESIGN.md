@@ -32,6 +32,12 @@ The backend’s [DESIGN.md](https://github.com/devansh0627/pos/blob/HEAD/DESIGN.
 
 Sign-in and sign-out notify other tabs through BroadcastChannel. Notifications carry no staff details; each tab checks `/me` and blocks checkout while checking. A signed-out tab returns to sign-in. If the cookie now belongs to another staff account, the tab asks staff to continue as that account or explicitly sign out to switch back. It never signs out the new account automatically. Each staff account has its own retry record in the tab; continuing as someone else does not expose or clear the original attempt. The server-side staff check still protects checkout if a tab misses the notification.
 
+## Admin setup for the pilot
+
+Products and Customers link to their admin-only create forms. Product prices and optional discounts go to the backend as decimal strings, and opening stock is sent as a whole number. Blank discounts use the backend's zero default. Customer phone numbers are sent as text; checkout can distinguish repeated names by customer ID. Promo configuration stays on the Products list.
+
+After a confirmed create, the form returns to the list, reloads it, and shows the saved ID. Every submission fetches a fresh CSRF token. The create endpoints do not deduplicate writes: if the result is uncertain, the form blocks immediate resubmission and asks the admin to check the refreshed list first.
+
 ## Product offers
 
 Admins set both quantities together when saving and enabling an offer. A toggle sends only the enabled flag, so the backend retains the saved quantities. A product is priced independently; quantities are never pooled across products. Cashiers do not see offer controls. A failed update with an uncertain outcome should be checked by reloading Products.

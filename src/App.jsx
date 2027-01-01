@@ -13,6 +13,8 @@ import OrderPayments from "./pages/OrderPayments";
 import PaymentReview from "./pages/PaymentReview";
 import PaymentReceipt from "./pages/PaymentReceipt";
 import CreditSettings from "./pages/CreditSettings";
+import AddProduct from "./pages/AddProduct";
+import AddCustomer from "./pages/AddCustomer";
 import SessionProvider from "./session/SessionProvider";
 import { useSession } from "./session/context";
 
@@ -113,8 +115,8 @@ function AppRoutes() {
           <Route path="/viewProducts" element={<ProductList />} />
           <Route path="/viewCustomers" element={<ViewCustomers />} />
           <Route path="/staff" element={<StaffList />} />
-          <Route path="/addProducts" element={<Unavailable title="Add product" />} />
-          <Route path="/addCustomers" element={<Unavailable title="Add customer" />} />
+          <Route path="/addProducts" element={<AddProduct />} />
+          <Route path="/addCustomers" element={<AddCustomer />} />
           <Route path="/customerDetails/:accNo" element={<Unavailable title="Customer details" />} />
           <Route path="/purchaseHistory/:accNo" element={<Unavailable title="Purchase history" />} />
           <Route path="/admin/payments" element={<PaymentReview />} />
