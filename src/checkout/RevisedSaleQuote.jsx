@@ -42,26 +42,26 @@ export default function RevisedSaleQuote({ sale, onConfirm, onEdit }) {
 
   return (
     <div className="space-y-3">
-      <p className="font-semibold">{credit ? "Updated credit balance" : "Updated cash total"}: ₱{sale.expectedTotal}</p>
+      <p className="pos-total">{credit ? "Updated credit balance" : "Updated cash total"}: ₱{sale.expectedTotal}</p>
       {!credit && <p>Payment method: Cash</p>}
-      {result.status === "loading" && <p role="status">Refreshing the price breakdown…</p>}
+      {result.status === "loading" && <p role="status" className="pos-feedback pos-loading">Refreshing the price breakdown…</p>}
       {result.status === "ready" && <PricingBreakdown pricing={result.pricing} />}
-      {result.status === "failed" && <p role="alert">Could not refresh the price breakdown.</p>}
-      {result.status === "credit-unavailable" && <p role="alert">Credit is no longer available for this customer. Edit the cart to continue.</p>}
+      {result.status === "failed" && <p role="alert" className="pos-feedback pos-error">Could not refresh the price breakdown.</p>}
+      {result.status === "credit-unavailable" && <p role="alert" className="pos-feedback pos-error">Credit is no longer available for this customer. Edit the cart to continue.</p>}
       {result.status === "changed-again" && (
-        <p role="alert">Current pricing does not match the updated total. Refresh the breakdown or edit the cart to confirm a new total.</p>
+        <p role="alert" className="pos-feedback pos-error">Current pricing does not match the updated total. Refresh the breakdown or edit the cart to confirm a new total.</p>
       )}
       <button
         type="button"
         disabled={result.status !== "ready"}
         onClick={() => onConfirm(sale)}
-        className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50"
+        className="pos-button"
       >
         {credit ? "Confirm credit sale" : "Confirm paid cash sale"}
       </button>
-      <button type="button" onClick={onEdit} className="ml-3 underline">Edit cart</button>
+      <button type="button" onClick={onEdit} className="pos-link ml-3">Edit cart</button>
       {(result.status === "failed" || result.status === "changed-again") && (
-        <button type="button" onClick={refresh} className="ml-3 underline">Refresh breakdown</button>
+        <button type="button" onClick={refresh} className="pos-link ml-3">Refresh breakdown</button>
       )}
     </div>
   );

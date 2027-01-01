@@ -24,22 +24,24 @@ export default function StaffSignIn() {
   }
 
   return (
-    <main className="mx-auto mt-16 max-w-md rounded-xl bg-white p-6 shadow">
-      <h1 className="mb-6 text-2xl font-bold">Staff sign-in</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block">
-          Username
-          <input name="username" autoComplete="username" required className="mt-1 w-full rounded border p-2" />
-        </label>
-        <label className="block">
-          Password
-          <input name="password" type="password" autoComplete="current-password" required className="mt-1 w-full rounded border p-2" />
-        </label>
-        {error && <p role="alert" className="text-red-700">{error}</p>}
-        <button type="submit" disabled={pending} className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-60">
-          {pending ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+    <main className="pos-shell min-h-screen px-4 py-12 sm:py-16">
+      <div className="pos-surface mx-auto max-w-md p-5 sm:p-8">
+        <h1 className="pos-title">Staff sign-in</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <label className="pos-label">
+            Username
+            <input name="username" autoComplete="username" required className="pos-input mt-1 font-normal" />
+          </label>
+          <label className="pos-label">
+            Password
+            <input name="password" type="password" autoComplete="current-password" required className="pos-input mt-1 font-normal" />
+          </label>
+          {error && <p role="alert" className="pos-feedback pos-error">{error}</p>}
+          <button type="submit" disabled={pending} className="pos-button w-full">
+            {pending ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }

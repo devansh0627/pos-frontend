@@ -38,35 +38,33 @@ export default function Navbar() {
   }
 
   return (
-    <aside className="flex flex-col gap-4 bg-gray-800 p-4 text-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 print:hidden">
-      <div>
-        <p className="font-bold">POS</p>
-        <p className="text-sm text-gray-300">{staff.name}</p>
+    <header className="pos-header print:hidden">
+      <div className="pos-header-bar">
+        <div className="min-w-0">
+          <p className="text-base font-bold">POS</p>
+          <p className="pos-muted text-sm wrap-anywhere">{staff.name}</p>
+        </div>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={handleSignOut}
+          className="pos-button pos-button-secondary"
+        >
+          {pending ? "Signing out…" : "Sign out"}
+        </button>
       </div>
-      <nav aria-label="Staff navigation" className="flex flex-wrap gap-2 md:flex md:flex-col">
+      <nav aria-label="Staff navigation" className="flex flex-wrap gap-x-1 gap-y-2">
         {links.map(({ label, to }) => (
           <NavLink
             key={to}
             to={to}
-            className={({ isActive }) =>
-              `rounded px-3 py-2 ${isActive ? "bg-yellow-400 text-black" : "hover:bg-gray-700"}`
-            }
+            className="pos-nav-link"
           >
             {label}
           </NavLink>
         ))}
       </nav>
-      <div className="md:mt-auto">
-        {error && <p role="alert" className="mb-2 text-sm text-red-200">{error}</p>}
-        <button
-          type="button"
-          disabled={pending}
-          onClick={handleSignOut}
-          className="rounded border px-3 py-2 disabled:opacity-60"
-        >
-          {pending ? "Signing out…" : "Sign out"}
-        </button>
-      </div>
-    </aside>
+      {error && <p role="alert" className="pos-feedback pos-error">{error}</p>}
+    </header>
   );
 }

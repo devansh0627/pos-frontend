@@ -21,9 +21,9 @@ function StaffLayout() {
   if (status === "signed-out") return <Navigate to="/login" replace />;
 
   return (
-    <div className="min-h-screen md:flex">
+    <div className="pos-shell min-h-screen">
       <Navbar />
-      <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0">
+      <main className="min-w-0 p-4 md:p-6 print:p-0">
         <Outlet />
       </main>
     </div>

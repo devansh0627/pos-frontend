@@ -1,6 +1,25 @@
 # POS frontend design
 
-The backend’s [DESIGN.md](https://github.com/devansh0627/pos/blob/HEAD/DESIGN.md) is the source of truth for business rules and API contracts. Use the copy from the matching backend branch when testing unmerged changes. This note covers the checkout UI and its recovery behavior.
+The backend’s [DESIGN.md](https://github.com/devansh0627/pos/blob/HEAD/DESIGN.md) is the source of truth for business rules and API contracts. Use the copy from the matching backend branch when testing unmerged changes. This note covers the visual foundation and frontend workflow behavior.
+
+## Porcelain & Teal
+
+[porcelain.css](./src/porcelain.css) is imported through the Tailwind entry point. The staff shell uses a porcelain canvas, and the `.pos-*` styles are opt-in for tables, lists, catalog cards, checkout, and payment screens. [Credit Settings](./src/pages/CreditSettings.jsx) is the reference form for future admin screens.
+
+| Tokens | Use |
+| --- | --- |
+| `--pos-porcelain`, `--pos-surface`, `--pos-row-alt` | Porcelain canvas, solid white panels, and opaque alternate table rows. Keep forms, tables, prices, and totals opaque. |
+| `--pos-ink`, `--pos-muted` | Charcoal for primary values and labels; muted ink for supporting information. |
+| `--pos-border`, `--pos-control-border` | Subtle surface dividers and a stronger input/control boundary. |
+| `--pos-teal`, `--pos-teal-hover`, `--pos-teal-soft`, `--pos-focus` | Primary actions, hover, selected navigation, and visible keyboard focus. |
+| `--pos-danger`, `--pos-danger-soft`, `--pos-success`, `--pos-success-soft` | Text and backgrounds for error and success states. Pair color with a clear message. |
+| `--pos-motion` | 140 ms for color changes only, 0 ms with reduced motion. Do not animate fields, prices, or totals. |
+
+- Use `.pos-workspace` for the canvas, `.pos-surface` for opaque content, and `.pos-numeric` for tabular digits in rates, prices, and totals.
+- Use `.pos-page` and `.pos-title` for wide staff screens, `.pos-rows` for row separators, and `.pos-table` for a semantic table. When a table needs horizontal scrolling, keep it inside a labeled, keyboard-focusable `.pos-scroll` region. Use `.pos-total` for the amount staff need to confirm; keep it distinct from secondary amounts.
+- Pair `.pos-label` and `.pos-input` with an explicit label; use `aria-invalid` and `aria-describedby` to connect inline validation. Use `.pos-button` for the primary action and add `.pos-button-secondary` for a secondary action. Keep control positions and action labels stable while saving.
+- Use `.pos-feedback` with `.pos-error`, `.pos-loading`, or `.pos-success`. Announce asynchronous progress and success with `role="status"` and request failures with `role="alert"`. Place request feedback after the action so it does not move the controls.
+- The shared header uses an opaque porcelain fallback and a tinted blur where supported. Glass is reserved for navigation and is not used for print. The header and print controls remain hidden in print, and the existing thermal stylesheet still owns receipt sizing.
 
 ## Sale checkout
 

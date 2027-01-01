@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useApiResource } from "../api/useApiResource";
 import { decimalAmount, toCentavos } from "../checkout/money";
 import ResourceFeedback from "../payments/ResourceFeedback";
+import { formatInterestRate } from "../utils/formatInterestRate";
 
 const manilaTime = new Intl.DateTimeFormat("en-PH", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila",
@@ -57,7 +58,7 @@ function PaymentReceiptDetails({ receipt }) {
       <p>Order #{receipt.orderId} · {receipt.customerName}</p>
       <p>Collected by {receipt.cashierName}: {manilaTime.format(new Date(receipt.collectedAt))} (Philippine time)</p>
       <p>Approved by {receipt.reviewerName}: {manilaTime.format(new Date(receipt.reviewedAt))} (Philippine time)</p>
-      <p>Due date: {receipt.dueDate} · Daily rate: {receipt.dailyInterestRate}%</p>
+      <p>Due date: {receipt.dueDate} · Daily rate: {formatInterestRate(receipt.dailyInterestRate)}</p>
       <dl className="thermal-totals grid grid-cols-2 gap-2">
         <div className="contents"><dt>This payment</dt><dd>₱{receipt.amount}</dd></div>
         <div className="contents"><dt>Total paid through this payment</dt><dd>₱{totalPaid}</dd></div>
