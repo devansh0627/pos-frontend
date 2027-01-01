@@ -4,6 +4,7 @@ import { useApiResource } from "../api/useApiResource";
 import { useSession } from "../session/context";
 import ResourceFeedback from "../payments/ResourceFeedback";
 import { usePaymentWrite } from "../payments/usePaymentWrite";
+import { formatInterestRate } from "../utils/formatInterestRate";
 
 function decimalPayment(input) {
   const match = /^(\d{1,27})(?:\.(\d{1,2}))?$/.exec(input.trim());
@@ -37,42 +38,44 @@ function OrderPaymentDetail({ id }) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-bold">Credit balance and payments for order #{id}</h1>
-      <Link className="underline" to="/viewOrders">Back to View Orders</Link>
-      {payment.message && <p role={payment.message.error ? "alert" : "status"}>{payment.message.text}</p>}
+      <h1 className="pos-title">Credit balance and payments for order #{id}</h1>
+      <Link className="pos-link" to="/viewOrders">Back to View Orders</Link>
+      {payment.message && <p className={`pos-feedback ${payment.message.error ? "pos-error" : "pos-success"}`} role={payment.message.error ? "alert" : "status"}>{payment.message.text}</p>}
       {resource.status !== "ready" ? <ResourceFeedback resource={resource} label="Credit balance" /> : (
         <>
-          <dl className="grid grid-cols-2 gap-2 rounded bg-white p-4">
+          <dl className="pos-surface pos-numeric grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 p-4 sm:p-5 [&>dd]:text-right [&>dd]:wrap-anywhere">
             <dt>Status</dt><dd>{summary.paymentStatus}{summary.overdue ? " · Overdue" : ""}</dd>
             <dt>Due date</dt><dd>{summary.dueDate}</dd>
-            <dt>Daily interest rate</dt><dd>{summary.dailyInterestRate}%</dd>
+            <dt>Daily interest rate</dt><dd>{formatInterestRate(summary.dailyInterestRate)}</dd>
             <dt>Balance as of</dt><dd>{summary.asOfDate}</dd>
             <dt>Principal</dt><dd>₱{summary.principal}</dd>
             <dt>Late interest</dt><dd>₱{summary.interest}</dd>
-            <dt className="font-bold">Current outstanding</dt><dd className="font-bold">₱{summary.outstanding}</dd>
+            <div className="pos-total col-span-2 flex flex-wrap justify-between gap-x-4 gap-y-1">
+              <dt>Current outstanding</dt><dd className="text-xl">₱{summary.outstanding}</dd>
+            </div>
           </dl>
-          {summary.pendingPaymentId != null && <p role="status">Pending approval. The balance has not been reduced.</p>}
-          <button type="button" className="underline" onClick={resource.reload}>Refresh balance</button>
+          {summary.pendingPaymentId != null && <p role="status" className="pos-feedback pos-loading">Pending approval. The balance has not been reduced.</p>}
+          <button type="button" className="pos-link" onClick={resource.reload}>Refresh balance</button>
           {staff.role === "CASHIER" && !payment.pending && summary.pendingPaymentId == null && summary.paymentStatus !== "PAID" && (
-            <form className="space-y-2 rounded bg-white p-4" onSubmit={(event) => {
+            <form className="pos-surface space-y-3 p-4 sm:p-5" onSubmit={(event) => {
               event.preventDefault();
               if (canSubmit) void payment.submit(Number(id), { amount: normalized });
             }}>
-              <label className="block">
+              <label className="pos-label">
                 Payment amount (₱)
                 <input inputMode="decimal" required value={amount} onChange={(event) => setAmount(event.target.value)}
-                  className="ml-2 rounded border p-2" />
+                  className="pos-input pos-numeric mt-1 font-normal" />
               </label>
-              {amount.trim() && !canSubmit && <p>Enter a positive amount up to ₱{summary.outstanding}, with up to two decimal places.</p>}
-              <button type="button" className="mr-4 underline" onClick={() => setAmount(summary.outstanding)}>Use full balance</button>
-              <button type="submit" disabled={!canSubmit || payment.busy} className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50">
+              {amount.trim() && !canSubmit && <p className="pos-feedback pos-error wrap-anywhere">Enter a positive amount up to ₱{summary.outstanding}, with up to two decimal places.</p>}
+              <button type="button" className="pos-link mr-4" onClick={() => setAmount(summary.outstanding)}>Use full balance</button>
+              <button type="submit" disabled={!canSubmit || payment.busy} className="pos-button">
                 Submit payment
               </button>
             </form>
           )}
           <h2 className="text-xl font-semibold">Payment history</h2>
           {summary.payments.length === 0 ? <p>No payments submitted.</p> : (
-            <ul className="divide-y rounded bg-white p-4">
+            <ul className="pos-surface pos-rows pos-numeric px-4">
               {summary.payments.map((item) => (
                 <li key={item.id} className="py-3">
                   <p>#{item.id} · ₱{item.amount} · {item.status === "PENDING" ? "Pending approval" : item.status}</p>
@@ -80,7 +83,7 @@ function OrderPaymentDetail({ id }) {
                   {item.status === "APPROVED" && (
                     <>
                       <p>Interest paid: ₱{item.interestPaid} · Principal paid: ₱{item.principalPaid}</p>
-                      <Link className="underline" to={`/payments/receipt/${item.id}`}>View payment receipt</Link>
+                      <Link className="pos-link" to={`/payments/receipt/${item.id}`}>View payment receipt</Link>
                     </>
                   )}
                 </li>
@@ -90,9 +93,9 @@ function OrderPaymentDetail({ id }) {
         </>
       )}
       {staff.role === "CASHIER" && payment.pending && (
-        <div className="rounded border p-4">
+        <div className="pos-surface p-4">
           <p>Retained payment attempt: ₱{payment.pending.body.amount}. Retry only this attempt to check its outcome.</p>
-          <button type="button" disabled={payment.busy} onClick={() => payment.submit()} className="underline disabled:opacity-50">
+          <button type="button" disabled={payment.busy} onClick={() => payment.submit()} className="pos-button pos-button-secondary mt-2">
             {payment.busy ? "Submitting…" : "Retry same payment"}
           </button>
         </div>

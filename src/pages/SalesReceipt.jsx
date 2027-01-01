@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useSession } from "../session/context";
+import { formatInterestRate } from "../utils/formatInterestRate";
 
 const storeTime = new Intl.DateTimeFormat("en-PH", {
   dateStyle: "medium",
@@ -60,7 +61,7 @@ function SavedReceipt({ id }) {
         <>
           <p>Sale type: Buy on credit</p>
           <p>Due date: {receipt.dueDate}</p>
-          <p>Daily interest rate: {receipt.dailyInterestRate}%</p>
+          <p>Daily interest rate: {formatInterestRate(receipt.dailyInterestRate)}</p>
         </>
       )}
       {receipt.paymentMethod === "CASH" && (

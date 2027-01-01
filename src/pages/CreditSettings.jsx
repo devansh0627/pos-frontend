@@ -1,21 +1,30 @@
 import { useEffect, useRef, useState } from "react";
+import { CircleAlert } from "lucide-react";
 import { api } from "../api/client";
 import { csrfHeaders } from "../api/csrf";
 import { useApiResource } from "../api/useApiResource";
 import ResourceFeedback from "../payments/ResourceFeedback";
 import { useSession } from "../session/context";
+import { formatInterestRate } from "../utils/formatInterestRate";
 
 const path = "/api/v1/admin/credit-settings";
+const rateError = "Enter a percentage from 0 to 100 with up to four decimal places.";
 
 export default function CreditSettings() {
   const resource = useApiResource(path);
   return (
-    <section className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-2xl font-bold">Credit settings</h1>
-      <p>Changes apply to future credit sales only.</p>
+    <section className="pos-workspace mx-auto max-w-2xl space-y-5 rounded-xl p-4 sm:p-8">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Credit settings</h1>
+        <p className="pos-muted">Changes apply to future credit sales only.</p>
+      </div>
       {resource.status === "ready" ? (
         <RateForm savedRate={resource.data.dailyInterestRate} />
-      ) : <ResourceFeedback resource={resource} label="Credit settings" />}
+      ) : (
+        <div className="pos-surface space-y-3 p-4 sm:p-6">
+          <ResourceFeedback resource={resource} label="Credit settings" />
+        </div>
+      )}
     </section>
   );
 }
@@ -23,12 +32,13 @@ export default function CreditSettings() {
 function RateForm({ savedRate }) {
   const { expireSession, recheckSession } = useSession();
   const [current, setCurrent] = useState(savedRate);
-  const [rate, setRate] = useState(savedRate ?? "");
+  const [rate, setRate] = useState(String(savedRate ?? ""));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const request = useRef(null);
   const normalized = rate.trim();
   const valid = /^\d{1,3}(?:\.\d{1,4})?$/.test(normalized) && Number(normalized) <= 100;
+  const showRateError = Boolean(normalized) && !valid;
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -62,18 +72,38 @@ function RateForm({ savedRate }) {
   }
 
   return (
-    <form onSubmit={save} className="space-y-3 rounded bg-white p-4">
-      <p>Current rate: {current === null ? "Not configured" : `${current}% per day`}</p>
-      <label className="block">
-        Daily interest rate (%)
-        <input inputMode="decimal" required value={rate} disabled={busy} onChange={(event) => setRate(event.target.value)}
-          className="mt-1 block w-full rounded border p-2" />
-      </label>
-      {normalized && !valid && <p>Enter a percentage from 0 to 100 with up to four decimal places.</p>}
-      {message && <p role={message.error ? "alert" : "status"}>{message.text}</p>}
-      <button type="submit" disabled={busy || !valid} className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50">
-        {busy ? "Saving…" : "Save daily interest rate"}
+    <form onSubmit={save} className="pos-surface p-4 sm:p-6">
+      <dl className="mb-5 border-b border-(--pos-border) pb-4">
+        <dt className="pos-muted text-sm">Current rate</dt>
+        <dd className="pos-numeric text-xl font-semibold">{current === null ? "Not configured" : `${formatInterestRate(current)} per day`}</dd>
+      </dl>
+      <label htmlFor="daily-interest-rate" className="pos-label">Daily interest rate (%)</label>
+      <input
+        id="daily-interest-rate"
+        className="pos-input pos-numeric mt-1"
+        inputMode="decimal"
+        required
+        value={rate}
+        disabled={busy}
+        aria-invalid={showRateError || undefined}
+        aria-describedby="daily-interest-rate-guidance"
+        onChange={(event) => setRate(event.target.value)}
+      />
+      <p id="daily-interest-rate-guidance" className={`pos-feedback mt-2 flex items-start gap-2 ${showRateError ? "pos-error" : "pos-muted"}`}>
+        <CircleAlert aria-hidden="true" size={16} className={`mt-0.5 shrink-0 ${showRateError ? "" : "invisible"}`} />
+        {rateError}
+      </p>
+      <p className="sr-only" role="status">{showRateError ? `Invalid rate. ${rateError}` : ""}</p>
+      <button type="submit" disabled={busy || !valid} className="pos-button mt-3 w-full sm:w-auto">
+        Save daily interest rate
       </button>
+      <div role="status">
+        {busy && <p className="pos-feedback pos-loading mt-3">Saving…</p>}
+        {message && !message.error && <p className="pos-feedback pos-success mt-3">{message.text}</p>}
+      </div>
+      <div role="alert">
+        {message?.error && <p className="pos-feedback pos-error mt-3">{message.text}</p>}
+      </div>
     </form>
   );
 }

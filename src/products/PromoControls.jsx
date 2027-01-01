@@ -72,32 +72,32 @@ export default function PromoControls({ product }) {
   }
 
   return (
-    <section className="mt-4 space-y-2 border-t pt-3" aria-label={`Promo for ${product.name ?? `product #${product.id}`}`}>
+    <section className="mt-4 pos-divider space-y-3 border-t pt-3" aria-label={`Promo for ${product.name ?? `product #${product.id}`}`}>
       <p className="font-medium">
         {configured ? `Buy ${saved.buyQuantity} Get ${saved.freeQuantity} Free · ${saved.enabled ? "Enabled" : "Disabled"}` : "No promo configured"}
       </p>
       <form onSubmit={saveOffer} className="space-y-2">
-        <label className="block">
+        <label className="pos-label">
           Buy quantity
           <input type="number" min="1" max="2147483647" step="1" required disabled={busy}
-            value={buy} onChange={(event) => setBuy(event.target.value)} className="w-full rounded border p-1" />
+            value={buy} onChange={(event) => setBuy(event.target.value)} className="pos-input pos-numeric mt-1 font-normal" />
         </label>
-        <label className="block">
+        <label className="pos-label">
           Free quantity
           <input type="number" min="1" max="2147483647" step="1" required disabled={busy}
-            value={free} onChange={(event) => setFree(event.target.value)} className="w-full rounded border p-1" />
+            value={free} onChange={(event) => setFree(event.target.value)} className="pos-input pos-numeric mt-1 font-normal" />
         </label>
-        <button type="submit" disabled={busy} className="rounded bg-indigo-700 px-3 py-2 text-white disabled:opacity-50">
+        <button type="submit" disabled={busy} className="pos-button">
           Save and enable offer
         </button>
       </form>
       {configured && (
-        <button type="button" disabled={busy} onClick={() => update({ enabled: !saved.enabled })} className="underline">
+        <button type="button" disabled={busy} onClick={() => update({ enabled: !saved.enabled })} className="pos-button pos-button-secondary">
           {saved.enabled ? "Disable offer" : "Enable offer"}
         </button>
       )}
-      {busy && <p role="status">Updating offer…</p>}
-      {message && <p role={message.error ? "alert" : "status"}>{message.text}</p>}
+      {busy && <p role="status" className="pos-feedback pos-loading">Updating offer…</p>}
+      {message && <p className={`pos-feedback ${message.error ? "pos-error" : "pos-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
     </section>
   );
 }

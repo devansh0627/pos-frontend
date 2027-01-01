@@ -61,22 +61,22 @@ export default function CustomerLookup({ onCustomerChange }) {
   }
 
   return (
-    <section className="mt-6 rounded-lg bg-gray-100 p-4" aria-labelledby="checkout-customer-heading">
-      <h2 id="checkout-customer-heading" className="mb-3 font-semibold">Customer lookup</h2>
-      <label className="block">
+    <section className="pos-surface p-4 sm:p-5" aria-labelledby="checkout-customer-heading">
+      <h2 id="checkout-customer-heading" className="mb-3 text-lg font-semibold">Customer lookup</h2>
+      <label className="pos-label">
         Search by customer name
         <input
           type="search"
           value={input}
           onChange={changeQuery}
-          className="mt-1 block w-full rounded border p-2"
+          className="pos-input mt-1 font-normal"
         />
       </label>
       <div className="mt-2">
-        {!canSearch && <p className="text-sm text-gray-600">Enter 2 to 100 characters to search.</p>}
+        {!canSearch && <p className="pos-muted text-sm">Enter 2 to 100 characters to search.</p>}
         {canSearch && <ListFeedback result={{ ...search, retry }} label="customers" />}
         {canSearch && search.items.length > 0 && (
-          <ul aria-label="Customer search results" className="mt-2 divide-y rounded bg-white">
+          <ul aria-label="Customer search results" className="pos-surface pos-rows mt-2">
             {search.items.map((customer) => (
               <li key={customer.id}>
                 <button
@@ -88,7 +88,7 @@ export default function CustomerLookup({ onCustomerChange }) {
                       setSelected(customer);
                     }
                   }}
-                  className="w-full rounded px-3 py-2 text-left hover:bg-indigo-50 aria-pressed:bg-indigo-100"
+                  className="pos-button pos-button-secondary w-full justify-start border-transparent text-left aria-pressed:bg-(--pos-teal-soft)"
                 >
                   {customer.name} (#{customer.id})
                   {customer.phoneLastFour && ` · Phone ends in ${customer.phoneLastFour}`}
@@ -195,26 +195,26 @@ function SelectedCustomer({ selection, onCustomerChange }) {
   }
 
   return (
-    <div className="mt-4 rounded border bg-white p-3">
+    <div className="pos-surface mt-4 p-3">
       <h3 className="font-semibold">Selected: {selection.name} (#{selection.id})</h3>
-      {notice && <p role="status" className="mt-2">{notice}</p>}
-      {details.status === "loading" && <p role="status">Loading customer phone…</p>}
+      {notice && <p role="status" className="pos-feedback pos-success mt-2">{notice}</p>}
+      {details.status === "loading" && <p role="status" className="pos-feedback pos-loading">Loading customer phone…</p>}
       {details.status === "failed" && (
         <div>
-          <p role="alert">
+          <p role="alert" className="pos-feedback pos-error">
             {details.error === 403 ? "You do not have access to this customer."
               : details.error === 404 ? "This customer was not found. Select another result."
                 : "Could not load the customer phone."}
           </p>
           {details.error !== 403 && details.error !== 404 && (
-            <button type="button" onClick={reload} className="mt-2 underline">Try again</button>
+            <button type="button" onClick={reload} className="pos-link mt-2">Try again</button>
           )}
         </div>
       )}
       {details.status === "ready" && (
         details.customer.phone !== null ? <p className="mt-2">Phone: <span>{details.customer.phone}</span></p> : (
           <form onSubmit={savePhone} className="mt-2 space-y-2">
-            <label className="block">
+            <label className="pos-label">
               Customer phone
               <input
                 type="tel"
@@ -224,19 +224,19 @@ function SelectedCustomer({ selection, onCustomerChange }) {
                 disabled={saving}
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
-                className="mt-1 block w-full max-w-sm rounded border p-2"
+                className="pos-input mt-1 max-w-sm font-normal"
               />
             </label>
-            {errorMessage && <p role="alert" className="text-red-700">{errorMessage}</p>}
+            {errorMessage && <p role="alert" className="pos-feedback pos-error">{errorMessage}</p>}
             <button
               type="submit"
               disabled={saving || needsReload || !phone.trim()}
-              className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50"
+              className="pos-button"
             >
               {saving ? "Saving phone…" : "Save phone"}
             </button>
             {needsReload && (
-              <button type="button" onClick={reload} className="ml-3 underline">
+              <button type="button" onClick={reload} className="pos-link ml-3">
                 Reload customer phone
               </button>
             )}
