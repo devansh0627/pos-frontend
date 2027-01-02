@@ -27,7 +27,7 @@ export default function PaymentReview() {
           </button>
         </div>
       )}
-      <button type="button" onClick={queue.retry} className="pos-link">Refresh queue</button>
+      <button type="button" onClick={queue.retry} className="pos-link cursor-pointer">Refresh queue</button>
       <ListFeedback result={queue} label="pending payments" />
       {queue.items.length > 0 && (
         <ul className="pos-surface pos-rows pos-numeric px-4">
